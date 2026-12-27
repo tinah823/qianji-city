@@ -91,8 +91,8 @@ async function pumpFilms(){
  }
 }
 const endAlt=[
- '數月後，天工巨構落成。女匠察看齒輪，老師傅笑道：「一分不差。」',
- '一聲機鳴，百輪齊轉。水行百里，澤被千家。',
+ '數月後，天工巨構落成。雙門水閘矗立河上。女匠察看齒輪，老師傅笑道：「一分不差。」',
+ '一聲機鳴，雙閘齊開。水行百里，澤被千家。',
  '三位工匠各自收存秘卷。三門秘術，未曾外傳。',
  '所守者，各家之秘。所成者，天下之利。共研其術，不取其秘。'
 ];
@@ -107,11 +107,11 @@ function ending(i){
  <span>${n} / 4</span>
  <button class="primary" onclick="${last?'go(7)':'ending('+n+')'}">${last?'收卷，返回結案':'下一頁'}</button>
  ${last?'':'<button class="alt" onclick="go(7)">回結案</button>'}
- </div><picture><source media="(max-width:760px)" srcset="assets/lite/end${n}.webp"><img src="assets/end${n}.webp" alt="片尾第 ${n} 頁。${endAlt[i]}"></picture></div>`;
+ </div><picture><source media="(max-width:760px)" srcset="assets/lite/end${n}.webp?v=7"><img src="assets/end${n}.webp?v=7" alt="片尾第 ${n} 頁。${endAlt[i]}"></picture></div>`;
  const frame=main.querySelector('img');
  if(!last&&!navigator.connection?.saveData)frame.onload=()=>{
    if(!frame.isConnected)return;
-   const next=new Image();next.fetchPriority='low';next.src=mediaPath('assets/end'+(n+1)+'.webp');
+   const next=new Image();next.fetchPriority='low';next.src=mediaPath('assets/end'+(n+1)+'.webp?v=7');
  };
  window.scrollTo(0,0);
 }
