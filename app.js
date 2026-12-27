@@ -31,7 +31,7 @@ function go(p){if(p===7&&!complete()){qi=saved.answers.indexOf(null);saved.quiz=
  for(const k of ['cover','city','hall'])A[k]=mediaPath('assets/'+k+'.webp');
  A.mobile=A.mobile.map((_,i)=>'assets/lite/mobile'+i+'.webp');
  A.life=A.life.map((_,i)=>mediaPath('assets/life'+i+'.webp'));
- document.querySelector("#film")?.pause();document.body.className=inComic?'reading':page===0?'front':'section p'+page;document.body.style.setProperty('--city','url('+A.city+')');nav.classList.toggle('hidden',inComic||page===0);nav.innerHTML=names.map((n,i)=>'<button class="'+(page===i?'active':'')+'" onclick="go('+i+')">'+n+(i===7&&!complete()?'（待答 '+saved.answers.filter(x=>x===null).length+'）':'')+'</button>').join('');main.innerHTML=(inComic?comicHTML():[home,story,cards,life,trials,labs,quiz,report][page]());if(page===0)warmComic(inComic?comic:0);if(page!==1)return;main.insertAdjacentHTML('beforeend','<div class="footer">參考資料：<a target="_blank" rel="noopener" href="https://csrc.nist.gov/projects/pec">NIST Privacy-Enhancing Cryptography</a> ・ <a target="_blank" rel="noopener" href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-188.pdf">NIST SP 800-188</a> ・ <a target="_blank" rel="noopener" href="https://scikit-learn.org/stable/common_pitfalls.html">scikit-learn Common pitfalls</a></div>')}
+ document.querySelector("#film")?.pause();document.body.className=inComic?'reading':page===0?'front':'section p'+page;document.body.style.setProperty('--city','url('+A.city+')');nav.classList.toggle('hidden',inComic||page===0);nav.innerHTML=names.map((n,i)=>'<button class="'+(page===i?'active':'')+'" onclick="go('+i+')">'+n+(i===7&&!complete()?'（待答 '+saved.answers.filter(x=>x===null).length+'）':'')+'</button>').join('');warmFilms();main.innerHTML=(inComic?comicHTML():[home,story,cards,life,trials,labs,quiz,report][page]());if(page===0)warmComic(inComic?comic:0);if(page!==1)return;main.insertAdjacentHTML('beforeend','<div class="footer">參考資料：<a target="_blank" rel="noopener" href="https://csrc.nist.gov/projects/pec">NIST Privacy-Enhancing Cryptography</a> ・ <a target="_blank" rel="noopener" href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-188.pdf">NIST SP 800-188</a> ・ <a target="_blank" rel="noopener" href="https://scikit-learn.org/stable/common_pitfalls.html">scikit-learn Common pitfalls</a></div>')}
 function home(){return '<div class="cover">'+img(A.cover,'千機城・無形之契，共研其術，不取其秘')+'<div class="cover-actions"><button class="primary enter" onclick="start()">展卷入城</button>'+(hasSaved?'<button onclick="resume()">繼續學習</button>':'')+'<button class="skip-cover" onclick="go(1)">略過漫畫</button></div></div><div class="phone-first"><div class="comicbar"><span>第 1 / 5 頁</span><button class="primary" onclick="inComic=true;hasSaved=saved.started=true;comic=0;flip(1)">下一頁 →</button><button class="alt" onclick="go(1)">略過漫畫</button></div>'+'<picture><source media="(max-width:760px)" srcset="'+A.mobile[0]+'"><img alt="片頭漫畫第一頁" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="></picture>'+'</div>'}
 function comicBar(cls=''){return '<div class="comicbar '+cls+'"><button onclick="flip(-1)" '+(comic===0?'disabled':'')+'>← 上一頁</button><span>第 '+(comic+1)+' / 5 頁</span><button class="primary" onclick="'+(comic===4?'go(1)':'flip(1)')+'">'+(comic===4?'進入天工之約':'下一頁 →')+'</button><button class="alt" onclick="go(1)">略過漫畫</button></div>'}
 function comicHTML(){return '<div class="comic">'+comicBar()+'<picture><source media="(max-width:760px)" srcset="'+A.mobile[comic]+'">'+img(A.desktop[comic],'片頭漫畫第 '+(comic+1)+' 頁')+'</picture>'+'</div>'}function flip(n){comic=Math.max(0,Math.min(4,comic+n));saved.comic=comic;saved.page=0;save();render();window.scrollTo(0,0)}
@@ -49,7 +49,7 @@ function screenFilm(i){
 function filmPanel(){
  const movies=[['聯邦學習','三門派送出了什麼？','留意秘卷是否離開門派。各方送出模型參數或更新量，中央聚合後再回傳共同模型。'],['同態加密','誰能看見原始數值？','觀察密封卷軸在運算前後的狀態。計算方可直接處理密文，授權方才解密結果。'],['匿名化','遮住姓名，還有哪些線索？','留意年齡、居地等細節如何被概括或隱去。還要評估能否結合外部線索辨認個人。']];
  const m=movies[trial];
- return '<div class="row panel">'+movies.map((x,i)=>'<button aria-pressed="'+(i===trial)+'" class="'+(i===trial?'active':'')+'" onclick="if(trial!=='+i+')screenFilm('+i+')">'+x[0]+'</button>').join('')+'</div><div class="watch"><video controls playsinline preload="metadata" id="film" aria-label="'+m[0]+'" poster="'+mediaPath('assets/poster'+trial+'.jpg')+'" src="'+mediaPath('assets/'+trial+'.mp4')+'"></video><div><h2>'+m[1]+'</h2><p>'+m[2]+'</p><button onclick="const v=document.getElementById(&quot;film&quot;);v.currentTime=0;v.play()">從頭播放</button></div></div>'
+ return '<div class="row panel">'+movies.map((x,i)=>'<button aria-pressed="'+(i===trial)+'" class="'+(i===trial?'active':'')+'" onclick="if(trial!=='+i+')screenFilm('+i+')">'+x[0]+'</button>').join('')+'</div><div class="watch"><video controls playsinline preload="metadata" id="film" aria-label="'+m[0]+'" poster="'+mediaPath('assets/poster'+trial+'.jpg')+'" src="'+movieSrc(trial)+'"></video><div><h2>'+m[1]+'</h2><p>'+m[2]+'</p><button onclick="const v=document.getElementById(&quot;film&quot;);v.currentTime=0;v.play()">從頭播放</button></div></div>'
 }
 function trials(){return '<h1>觀機閣</h1><article id="gallery" class="paper">'+filmPanel()+'</article>'+next(5,'前往天工演算')}
 function labs(){return '<h1>天工演算</h1>'+D.labs.join('')+next(6,'進入監察試策')}
@@ -58,6 +58,61 @@ const letters='ABCD';function qset(i){qi=Math.max(0,Math.min(5,i));saved.quiz=qi
 function explanation(q,chosen){return '<div class="feedback '+(chosen===q.ans?'good':'bad')+'"><b>'+(chosen===q.ans?'答對了':'答錯了')+'｜正解 '+q.ans+'</b>'+ (q.extra?'<p>'+q.extra+'</p>':'')+'</div>'+q.analysis.map((v,i)=>'<p><b>'+letters[i]+'｜'+(letters[i]===q.ans?'正確':'錯誤')+'</b>：'+v+'。</p>').join('')}
 function optionHTML(q,chosen,interactive){return q.opts.map((v,i)=>'<button class="option '+(chosen!==null?(letters[i]===q.ans?'correct':letters[i]===chosen?'wrong':''):'')+'" '+(chosen!==null||!interactive?'disabled':'')+' onclick="choose('+i+')"><span class="letter">'+letters[i]+'.</span><span>'+v+'</span></button>').join('')}
 function quiz(){let q=D.qs[qi],chosen=saved.answers[qi],n=saved.answers.filter(x=>x!==null).length;return '<div class="quiz">'+hero('監察試策','六題測驗｜作答即鎖定',A.hall)+'<div class="row between"><div class="qnav">'+D.qs.map((v,i)=>'<button onclick="qset('+i+')" class="'+(qi===i?'active ':'')+(saved.answers[i]===null?'':saved.answers[i]===v.ans?'done':'wrong')+'">'+(i+1)+(saved.answers[i]===null?'':saved.answers[i]===v.ans?' ✓':' ×')+'</button>').join('')+'</div><span>'+n+' / 6 已作答</span></div><article class="paper"><h2>第 '+(qi+1)+' 題｜'+q.title+'</h2>'+q.body+'<div style="margin-top:22px">'+optionHTML(q,chosen,true)+'</div><details><summary>提示</summary><p>'+q.hint+'</p></details><details><summary>再複習一下</summary><p>'+q.review+'</p></details>'+(chosen!==null?'<div id="answerFeedback" style="margin-top:18px">'+explanation(q,chosen)+'</div>':'')+'</article><div class="row between" style="margin-top:17px"><button onclick="qset(qi-1)" '+(qi===0?'disabled':'')+'>← 上一題</button><button class="primary" onclick="'+(qi===5?'go(7)':'qset(qi+1)')+'">'+(qi===5?(complete()?'任務分析':'返回未答題（剩 '+(6-n)+' 題）'):'下一題 →')+'</button></div></div>'}
-function report(){if(!complete())return quiz();let done=saved.answers.filter(x=>x!==null).length,right=saved.answers.filter((x,i)=>x===D.qs[i].ans).length,wrong=done-right,p=done?right/done*100:0;return hero('天工結案','測驗結果與錯題複習',A.city)+'<article class="paper panel"><h2>監察試策｜任務分析</h2><div class="score"><div class="ring" style="--pct:'+p+'%"><div class="ringin">'+p.toFixed(1)+'%<span>正確率</span></div></div><div><div class="count" style="color:#346d59"><span>答對</span>'+right+' 題</div><div class="count" style="color:#a04f43"><span>答錯</span>'+wrong+' 題</div><div class="small">未作答 '+(6-done)+' 題</div></div></div>'+(done<6?'<p>尚有 '+(6-done)+' 題未作答，完成後可查看完整測驗結果。</p><button class="primary" onclick="qi=saved.answers.indexOf(null);saved.quiz=qi;go(6)">繼續作答</button>':'<div class="row"><button class="primary" onclick="resetQuiz()">重新測驗</button><button onclick="go(0)">回到首頁</button></div>')+'</article>'+(wrong?'<article class="paper panel"><h2>錯題複習</h2>'+D.qs.map((q,i)=>saved.answers[i]!==null&&saved.answers[i]!==q.ans?'<details><summary>第 '+(i+1)+' 題｜'+q.title+'（你的答案 '+saved.answers[i]+'，正解 '+q.ans+'）</summary>'+q.body+optionHTML(q,saved.answers[i],false)+explanation(q,saved.answers[i])+'<p><b>再複習一下：</b>'+q.review+'</p><button onclick="card='+[0,6,3,4,1,3][i]+';saved.card=card;go(2)">返回相關名詞卡</button></details>':'').join('')+'</article>':done===6?'<article class="paper"><h3>全數答對</h3><p>已掌握本次六題的核心觀念。</p></article>':'')}
+function report(){if(!complete())return quiz();let done=saved.answers.filter(x=>x!==null).length,right=saved.answers.filter((x,i)=>x===D.qs[i].ans).length,wrong=done-right,p=done?right/done*100:0;return hero('天工結案','測驗結果與錯題複習',A.city)+'<article class="paper panel"><h2>監察試策｜任務分析</h2><div class="score"><div class="ring" style="--pct:'+p+'%"><div class="ringin">'+p.toFixed(1)+'%<span>正確率</span></div></div><div><div class="count" style="color:#346d59"><span>答對</span>'+right+' 題</div><div class="count" style="color:#a04f43"><span>答錯</span>'+wrong+' 題</div><div class="small">未作答 '+(6-done)+' 題</div></div></div>'+(done<6?'<p>尚有 '+(6-done)+' 題未作答，完成後可查看完整測驗結果。</p><button class="primary" onclick="qi=saved.answers.indexOf(null);saved.quiz=qi;go(6)">繼續作答</button>':'<div class="row"><button class="primary" onclick="ending(0)">閱讀片尾漫畫</button><button onclick="resetQuiz()">重新測驗</button><button onclick="go(0)">回到首頁</button></div>')+'</article>'+(wrong?'<article class="paper panel"><h2>錯題複習</h2>'+D.qs.map((q,i)=>saved.answers[i]!==null&&saved.answers[i]!==q.ans?'<details><summary>第 '+(i+1)+' 題｜'+q.title+'（你的答案 '+saved.answers[i]+'，正解 '+q.ans+'）</summary>'+q.body+optionHTML(q,saved.answers[i],false)+explanation(q,saved.answers[i])+'<p><b>再複習一下：</b>'+q.review+'</p><button onclick="card='+[0,6,3,4,1,3][i]+';saved.card=card;go(2)">返回相關名詞卡</button></details>':'').join('')+'</article>':done===6?'<article class="paper"><h3>全數答對</h3><p>已掌握本次六題的核心觀念。</p></article>':'')}
 function resetQuiz(){if(!confirm('清除六題的作答紀錄並重新開始？'))return;saved.answers=Array(6).fill(null);qi=0;saved.quiz=0;save();go(6)}
+// Load one movie at a time, leaving the network to the reader on the cover and in the gallery.
+const films=new Map(), pendingFilms=new Set();
+let loadingFilm=null;
+function moviePath(i){return mediaPath('assets/'+i+'.mp4')}
+function movieSrc(i){const path=moviePath(i);return films.get(path)||path}
+function warmFilms(){
+ if(page===0||page===4||navigator.connection?.saveData||location.protocol==='file:'){
+   pendingFilms.clear();
+   loadingFilm?.abort();
+   return;
+ }
+ if(page<=3)pendingFilms.add(moviePath(page-1));
+ pumpFilms();
+}
+async function pumpFilms(){
+ if(loadingFilm)return;
+ for(const path of pendingFilms){
+   pendingFilms.delete(path);
+   if(films.has(path))continue;
+   const ctl=loadingFilm=new AbortController();
+   try{
+     const res=await fetch(path,{priority:'low',signal:ctl.signal});
+     if(res.status===200){
+       const data=await res.blob();
+       if(!ctl.signal.aborted&&data.size)films.set(path,URL.createObjectURL(data));
+     }
+   }catch{/* The player can stream the original URL if preloading fails. */}
+   finally{loadingFilm=null}
+ }
+}
+const endAlt=[
+ '數月後，天工巨構落成。女匠察看齒輪，老師傅笑道：「一分不差。」',
+ '一聲機鳴，百輪齊轉。水行百里，澤被千家。',
+ '三位工匠各自收存秘卷。三門秘術，未曾外傳。',
+ '所守者，各家之秘。所成者，天下之利。共研其術，不取其秘。'
+];
+function ending(i){
+ if(!complete())return go(7);
+ if(!Number.isInteger(i)||i<0||i>=endAlt.length)return;
+ document.body.className='reading';
+ nav.classList.add('hidden');
+ const n=i+1,last=n===endAlt.length;
+ main.innerHTML=`<div class="comic"><div class="comicbar endingbar">
+ <button onclick="ending(${i-1})" ${i?'':'disabled'}>上一頁</button>
+ <span>${n} / 4</span>
+ <button class="primary" onclick="${last?'go(7)':'ending('+n+')'}">${last?'收卷，返回結案':'下一頁'}</button>
+ ${last?'':'<button class="alt" onclick="go(7)">回結案</button>'}
+ </div><picture><source media="(max-width:760px)" srcset="assets/lite/end${n}.webp"><img src="assets/end${n}.webp" alt="片尾第 ${n} 頁。${endAlt[i]}"></picture></div>`;
+ const frame=main.querySelector('img');
+ if(!last&&!navigator.connection?.saveData)frame.onload=()=>{
+   if(!frame.isConnected)return;
+   const next=new Image();next.fetchPriority='low';next.src=mediaPath('assets/end'+(n+1)+'.webp');
+ };
+ window.scrollTo(0,0);
+}
 render();
